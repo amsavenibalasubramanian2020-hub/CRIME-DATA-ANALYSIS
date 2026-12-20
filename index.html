@@ -2,244 +2,157 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crime Data Analysis Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f4f9;
-  color: #17243a;
-}
-
-header {
-  background: #101d35;
-  color: white;
-  padding: 24px 5%;
-}
-
-header h1 { font-size: 25px; margin-bottom: 8px; }
-header p { color: #b8c5d8; font-size: 13px; }
-
-.container {
-  padding: 25px 5%;
-  max-width: 1450px;
-  margin: auto;
-}
-
-.section-title {
-  font-size: 18px;
-  margin: 25px 0 15px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 15px;
-}
-
-.card {
-  background: white;
-  padding: 22px;
-  border-radius: 10px;
-  box-shadow: 0 2px 10px #17243a12;
-  border-left: 4px solid #2764b5;
-}
-
-.card p { color: #718096; font-size: 13px; }
-.card h2 { font-size: 29px; margin-top: 12px; }
-
-.charts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 18px;
-}
-
-.chart-box {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  min-height: 300px;
-  box-shadow: 0 2px 10px #17243a12;
-}
-
-.chart-box h3 {
-  font-size: 15px;
-  margin-bottom: 20px;
-}
-
-.chart-area { height: 230px; }
-
-.note {
-  background: white;
-  padding: 18px;
-  border-radius: 10px;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.7;
-  margin-top: 20px;
-}
-
-footer {
-  background: #101d35;
-  color: #b8c5d8;
-  padding: 20px;
-  text-align: center;
-  font-size: 12px;
-  margin-top: 35px;
-}
-
-@media(max-width:600px) {
-  header h1 { font-size: 20px; }
-  .container { padding: 18px 4%; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f9;color:#192b45;font-family:Arial,sans-serif}
+header{background:#101d35;color:white;padding:28px 5%}
+header h1{font-size:25px;margin:0 0 8px}
+header p{color:#b8c5d8;margin:0;font-size:13px}
+main{max-width:1400px;margin:auto;padding:25px 5%}
+h2{font-size:18px;margin:25px 0 15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.card,.panel{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 10px #17243a12}
+.card{border-left:4px solid #2764b5}
+.card p{font-size:13px;color:#718096;margin:0}
+.card h3{font-size:29px;margin:12px 0 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.panel h3{font-size:15px;margin:0 0 18px}
+.chart{height:250px}
+#status{padding:12px;background:#e5edf8;border-radius:8px;font-size:13px;margin:15px 0}
+footer{background:#101d35;color:#b8c5d8;text-align:center;padding:20px;font-size:12px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>CRIME DATA ANALYSIS DASHBOARD</h1>
-  <p>Crime Patterns | Offence Analysis | Victim and Offender Profiles</p>
+<h1>CRIME DATA ANALYSIS DASHBOARD</h1>
+<p>Crime Patterns | Offence Analysis | Victim and Offender Profiles</p>
 </header>
 
-<main class="container">
+<main>
+<div id="status">Loading crime dataset...</div>
 
-  <h2 class="section-title">Crime Overview</h2>
+<h2>Crime Overview</h2>
+<section class="cards">
+<div class="card"><p>Total Crime Records</p><h3 id="total">--</h3></div>
+<div class="card"><p>Offence Categories</p><h3 id="categories">--</h3></div>
+<div class="card"><p>Locations Covered</p><h3 id="locations">--</h3></div>
+<div class="card"><p>Weapons Recorded</p><h3 id="weapons">--</h3></div>
+</section>
 
-  <section class="cards">
-    <div class="card">
-      <p>Total Crime Records</p>
-      <h2 id="total">50</h2>
-    </div>
-    <div class="card">
-      <p>Offence Categories</p>
-      <h2 id="categories">--</h2>
-    </div>
-    <div class="card">
-      <p>Locations Covered</p>
-      <h2 id="locations">--</h2>
-    </div>
-    <div class="card">
-      <p>Weapons Identified</p>
-      <h2 id="weapons">--</h2>
-    </div>
-  </section>
-
-  <h2 class="section-title">Crime Distribution Analysis</h2>
-
-  <section class="charts">
-    <div class="chart-box">
-      <h3>Offence Type Distribution</h3>
-      <div class="chart-area"><canvas id="offenceChart"></canvas></div>
-    </div>
-
-    <div class="chart-box">
-      <h3>Crime by Location</h3>
-      <div class="chart-area"><canvas id="locationChart"></canvas></div>
-    </div>
-
-    <div class="chart-box">
-      <h3>Crime by Day</h3>
-      <div class="chart-area"><canvas id="dayChart"></canvas></div>
-    </div>
-
-    <div class="chart-box">
-      <h3>Victim Gender Distribution</h3>
-      <div class="chart-area"><canvas id="genderChart"></canvas></div>
-    </div>
-
-    <div class="chart-box">
-      <h3>Weapon Usage</h3>
-      <div class="chart-area"><canvas id="weaponChart"></canvas></div>
-    </div>
-
-    <div class="chart-box">
-      <h3>Victim Age Distribution</h3>
-      <div class="chart-area"><canvas id="victimAgeChart"></canvas></div>
-    </div>
-  </section>
-
-  <h2 class="section-title">Dataset Information</h2>
-  <div class="note">
-    This dashboard is designed to analyse crime records through
-    offence categories, geographical distribution, temporal patterns,
-    victim demographics and weapon usage.
-
-    <br><br>
-    <strong>Data status:</strong> Sample visualisation only.
-    Actual dataset integration will be completed in the next step.
-  </div>
-
+<h2>Crime Distribution Analysis</h2>
+<section class="charts">
+<div class="panel"><h3>Offence Type Distribution</h3><div class="chart"><canvas id="offenceChart"></canvas></div></div>
+<div class="panel"><h3>Crime by Location</h3><div class="chart"><canvas id="locationChart"></canvas></div></div>
+<div class="panel"><h3>Crime by Day</h3><div class="chart"><canvas id="dayChart"></canvas></div></div>
+<div class="panel"><h3>Victim Gender Distribution</h3><div class="chart"><canvas id="genderChart"></canvas></div></div>
+<div class="panel"><h3>Weapon Usage</h3><div class="chart"><canvas id="weaponChart"></canvas></div></div>
+<div class="panel"><h3>Victim Age Distribution</h3><div class="chart"><canvas id="ageChart"></canvas></div></div>
+</section>
 </main>
 
-<footer>
-  Crime Data Analysis Project | Research and Analytical Dashboard
-</footer>
+<footer>Crime Data Analysis Project | Research Dashboard</footer>
 
 <script>
-const sample = {
-  offence: ["Theft", "Assault", "Robbery", "Other"],
-  offenceValues: [18, 14, 10, 8],
-  locations: ["Area A", "Area B", "Area C", "Area D"],
-  locationValues: [15, 13, 12, 10],
-  days: ["Monday", "Tuesday", "Wednesday", "Thursday",
-         "Friday", "Saturday", "Sunday"],
-  dayValues: [6, 8, 7, 9, 8, 6, 6],
-  gender: ["Male", "Female", "Other / Unknown"],
-  genderValues: [28, 18, 4],
-  weapons: ["Knife", "Blunt object", "Other", "Unknown"],
-  weaponValues: [12, 15, 13, 10],
-  victimAge: ["Under 18", "18–30", "31–45", "46+"],
-  victimAgeValues: [8, 20, 14, 8]
-};
+const colors=["#2764b5","#35a7a0","#e3a43b","#dc6670","#8066b5","#5c9eae","#a5a5a5"];
 
-const colors = ["#2764b5", "#35a7a0", "#e3a43b", "#dc6670"];
-
-function createChart(id, type, labels, values) {
-  new Chart(document.getElementById(id), {
-    type: type,
-    data: {
-      labels: labels,
-      datasets: [{
-        data: values,
-        backgroundColor: colors,
-        borderRadius: 5,
-        borderWidth: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: "bottom" }
-      }
-    }
-  });
+function normalize(s){
+ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 
-document.getElementById("categories").textContent =
-  sample.offence.length;
-document.getElementById("locations").textContent =
-  sample.locations.length;
-document.getElementById("weapons").textContent =
-  sample.weapons.length;
+function findColumn(headers, possibilities){
+ return headers.find(h=>possibilities.includes(normalize(h)));
+}
 
-createChart("offenceChart", "doughnut",
-  sample.offence, sample.offenceValues);
-createChart("locationChart", "bar",
-  sample.locations, sample.locationValues);
-createChart("dayChart", "bar",
-  sample.days, sample.dayValues);
-createChart("genderChart", "pie",
-  sample.gender, sample.genderValues);
-createChart("weaponChart", "doughnut",
-  sample.weapons, sample.weaponValues);
-createChart("victimAgeChart", "bar",
-  sample.victimAge, sample.victimAgeValues);
+function countValues(rows,column){
+ const counts={};
+ if(!column)return counts;
+ rows.forEach(row=>{
+  const value=String(row[column]||"").trim();
+  if(value) counts[value]=(counts[value]||0)+1;
+ });
+ return counts;
+}
+
+function makeChart(id,type,counts){
+ const labels=Object.keys(counts);
+ const values=Object.values(counts);
+ new Chart(document.getElementById(id),{
+  type:type,
+  data:{labels:labels,datasets:[{
+   data:values,
+   backgroundColor:colors,
+   borderRadius:5,
+   borderWidth:0
+  }]},
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{position:"bottom"}},
+   scales:type==="bar"?{y:{beginAtZero:true,ticks:{precision:0}}}:{}
+  }
+ });
+}
+
+function ageGroups(rows,column){
+ const groups={"Under 18":0,"18–30":0,"31–45":0,"46–60":0,"Above 60":0,"Unknown":0};
+ if(!column)return groups;
+ rows.forEach(row=>{
+  const value=Number(String(row[column]||"").trim());
+  if(!Number.isFinite(value)||!String(row[column]||"").trim())groups["Unknown"]++;
+  else if(value<18)groups["Under 18"]++;
+  else if(value<=30)groups["18–30"]++;
+  else if(value<=45)groups["31–45"]++;
+  else if(value<=60)groups["46–60"]++;
+  else groups["Above 60"]++;
+ });
+ return groups;
+}
+
+Papa.parse("crime_data.csv",{
+ download:true,
+ header:true,
+ skipEmptyLines:true,
+ complete:function(result){
+  const rows=result.data;
+  if(!rows.length){
+   document.getElementById("status").textContent="No records found in the CSV file.";
+   return;
+  }
+
+  const headers=result.meta.fields||Object.keys(rows[0]);
+  const offence=findColumn(headers,["offencetype","offensetype","crime"]);
+  const location=findColumn(headers,["location"]);
+  const day=findColumn(headers,["day"]);
+  const gender=findColumn(headers,["victimgender"]);
+  const weapon=findColumn(headers,["weaponused"]);
+  const age=findColumn(headers,["victimage"]);
+
+  const unique=(column)=>column?new Set(rows.map(r=>String(r[column]||"").trim()).filter(Boolean)).size:0;
+
+  document.getElementById("total").textContent=rows.length;
+  document.getElementById("categories").textContent=unique(offence);
+  document.getElementById("locations").textContent=unique(location);
+  document.getElementById("weapons").textContent=unique(weapon);
+
+  makeChart("offenceChart","doughnut",countValues(rows,offence));
+  makeChart("locationChart","bar",countValues(rows,location));
+  makeChart("dayChart","bar",countValues(rows,day));
+  makeChart("genderChart","pie",countValues(rows,gender));
+  makeChart("weaponChart","doughnut",countValues(rows,weapon));
+  makeChart("ageChart","bar",ageGroups(rows,age));
+
+  document.getElementById("status").textContent=
+   "Dataset successfully loaded: "+rows.length+" records.";
+ },
+ error:function(){
+  document.getElementById("status").textContent=
+   "Unable to load crime_data.csv. Check that the file is in the main repository folder and the filename is correct.";
+ }
+});
 </script>
-
 </body>
 </html>
